@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoltShare - P2P EV Charger Network</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <button type="button" class="icon-btn" id="backBtn" title="Back" aria-label="Back">Back</button>
+        <button type="button" class="brand-btn" data-route="home" aria-label="Home">Volt<span>Share</span></button>
+        <nav class="top-actions" aria-label="Main actions">
+            <button type="button" class="nav-btn" data-route="home">Home</button>
+            <button type="button" class="nav-btn" data-route="profile">Profile</button>
+            <button type="button" class="nav-btn" data-route="settings">Settings</button>
+        </nav>
+    </header>
+
+    <main class="app-shell">
+        <section class="hero-panel">
+            <p class="eyebrow">Smart EV Network</p>
+            <h1 id="pageTitle">EV charging control center</h1>
+            <p id="pageSubtitle">Register chargers, search nearby supply, book slots, and manage wallet funds from separate feature pages.</p>
+            <div class="session-row">
+                <span id="authStatus" class="status-pill">Initializing session...</span>
+                <button id="refreshBtn" type="button" class="btn secondary-btn btn-inline">Refresh Data</button>
+            </div>
+        </section>
+
+        <section class="page active" id="homePage" data-title="EV charging control center"
+            data-subtitle="Register chargers, search nearby supply, book slots, and manage wallet funds from separate feature pages.">
+            <div class="button-grid">
+                <button type="button" class="feature-button" data-route="chargers">
+                    <span>Available Chargers</span>
+                    <small>View, filter, and book chargers</small>
+                </button>
+                <button type="button" class="feature-button" data-route="register">
+                    <span>Register Charger</span>
+                    <small>Add a charger to MongoDB</small>
+                </button>
+                <button type="button" class="feature-button" data-route="search">
+                    <span>Nearby Search</span>
+                    <small>Find chargers by coordinates</small>
+                </button>
+                <button type="button" class="feature-button" data-route="bookings">
+                    <span>My Bookings</span>
+                    <small>Track and cancel slots</small>
+                </button>
+                <button type="button" class="feature-button" data-route="wallet">
+                    <span>Wallet</span>
+                    <small>Top up and reserve funds</small>
+                </button>
+                <button type="button" class="feature-button" data-route="profile">
+                    <span>Profile</span>
+                    <small>User details for bookings</small>
+                </button>
+                <button type="button" class="feature-button" data-route="settings">
+                    <span>Settings</span>
+                    <small>Defaults and app preferences</small>
+                </button>
+            </div>
+        </section>
+
+        <section class="page" id="chargersPage" data-title="Available chargers"
+            data-subtitle="Browse chargers stored in MongoDB and start a booking from any charger card.">
+            <div class="two-column">
+                <section class="card">
+                    <h2>Filter Chargers</h2>
+                    <form id="filterForm">
+                        <div class="row">
+                            <div class="input-group">
+                                <label for="minPrice">Min Price</label>
+                                <input type="number" id="minPrice" min="0" step="0.1" placeholder="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="maxPrice">Max Price</label>
+                                <input type="number" id="maxPrice" min="0" step="0.1" placeholder="20">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-group">
+                                <label for="minVoltage">Min Voltage</label>
+                                <input type="number" id="minVoltage" min="0" step="1" placeholder="200">
+                            </div>
+                            <div class="input-group">
+                                <label for="sortBy">Sort By</label>
+                                <select id="sortBy">
+                                    <option value="createdAt_desc">Newest</option>
+                                    <option value="price_asc">Price: Low to High</option>
+                                    <option value="price_desc">Price: High to Low</option>
+                                    <option value="voltage_desc">Voltage: High to Low</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn secondary-btn">Apply Filters</button>
+                    </form>
+                </section>
+                <section class="card">
+                    <h2>Charger List</h2>
+                    <div id="chargersList" class="chargers-list">
+                        <p class="empty-state">Loading chargers...</p>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="page" id="registerPage" data-title="Register charger"
+            data-subtitle="Share a private charger with nearby EV users.">
+            <section class="card form-card">
+                <form id="registerForm">
+                    <div class="input-group">
+                        <label for="regOwner">Owner Name</label>
+                        <input type="text" id="regOwner" required placeholder="e.g. Varshith">
+                    </div>
+                    <div class="row">
+                        <div class="input-group">
+                            <label for="regLat">Latitude</label>
+                            <input type="number" step="any" id="regLat" required placeholder="12.9716">
+                        </div>
+                        <div class="input-group">
+                            <label for="regLng">Longitude</label>
+                            <input type="number" step="any" id="regLng" required placeholder="77.5946">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="input-group">
+                            <label for="regVolt">Voltage (V)</label>
+                            <input type="number" id="regVolt" required placeholder="230">
+                        </div>
+                        <div class="input-group">
+                            <label for="regCurr">Current (A)</label>
+                            <input type="number" id="regCurr" required placeholder="16">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="regPrice">Price Per Unit</label>
+                        <input type="number" id="regPrice" required placeholder="8">
+                    </div>
+                    <button type="submit" class="btn primary-btn">Register Charger</button>
+                    <div id="regMsg" class="msg"></div>
+                </form>
+            </section>
+        </section>
+
+        <section class="page" id="searchPage" data-title="Nearby search"
+            data-subtitle="Search MongoDB chargers by latitude, longitude, and radius.">
+            <div class="two-column">
+                <section class="card">
+                    <form id="searchForm">
+                        <div class="row">
+                            <div class="input-group">
+                                <label for="searchLat">Your Latitude</label>
+                                <input type="number" step="any" id="searchLat" required placeholder="12.97">
+                            </div>
+                            <div class="input-group">
+                                <label for="searchLng">Your Longitude</label>
+                                <input type="number" step="any" id="searchLng" required placeholder="77.59">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="searchRadius">Radius (meters)</label>
+                            <input type="number" id="searchRadius" min="100" step="100" value="5000">
+                        </div>
+                        <button type="submit" class="btn secondary-btn">Find Chargers</button>
+                    </form>
+                </section>
+                <section class="card">
+                    <h2>Search Results</h2>
+                    <div id="searchResults" class="chargers-list">
+                        <p class="empty-state">Search results will appear here.</p>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="page" id="bookingsPage" data-title="My bookings"
+            data-subtitle="View upcoming, past, or all bookings and cancel slots that have not started.">
+            <section class="card">
+                <div class="toolbar">
+                    <select id="bookingStatus">
+                        <option value="upcoming">Upcoming</option>
+                        <option value="all">All Bookings</option>
+                        <option value="past">Past</option>
+                    </select>
+                    <button type="button" class="btn secondary-btn btn-inline" id="loadBookingsBtn">Load Bookings</button>
+                </div>
+                <div id="bookingsList" class="chargers-list">
+                    <p class="empty-state">Bookings will appear here.</p>
+                </div>
+            </section>
+        </section>
+
+        <section class="page" id="walletPage" data-title="Wallet"
+            data-subtitle="Create or load a wallet, top up balance, and manage emergency reserve.">
+            <div class="two-column">
+                <section class="card">
+                    <form id="walletForm">
+                        <div class="input-group">
+                            <label for="walletUserName">User Name</label>
+                            <input type="text" id="walletUserName" required placeholder="e.g. Varshith">
+                        </div>
+                        <button type="submit" class="btn secondary-btn">Load Wallet</button>
+                    </form>
+                    <div id="walletSummary" class="wallet-summary">No wallet loaded.</div>
+                </section>
+                <section class="card">
+                    <form id="walletActionForm">
+                        <div class="row">
+                            <div class="input-group">
+                                <label for="walletAction">Action</label>
+                                <select id="walletAction">
+                                    <option value="topup">Top Up</option>
+                                    <option value="reserve">Move To Emergency</option>
+                                    <option value="release">Release Emergency</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="walletAmount">Amount</label>
+                                <input type="number" id="walletAmount" min="1" step="0.01" required placeholder="500">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn primary-btn">Apply Wallet Action</button>
+                        <div id="walletMsg" class="msg"></div>
+                    </form>
+                </section>
+            </div>
+        </section>
+
+        <section class="page" id="profilePage" data-title="Profile"
+            data-subtitle="Set the user name used by bookings and wallet actions.">
+            <section class="card form-card">
+                <form id="profileForm">
+                    <div class="input-group">
+                        <label for="profileName">User Name</label>
+                        <input type="text" id="profileName" required placeholder="e.g. Varshith">
+                    </div>
+                    <div class="input-group">
+                        <label for="profileEmail">Email</label>
+                        <input type="email" id="profileEmail" placeholder="you@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label for="profileVehicle">Vehicle</label>
+                        <input type="text" id="profileVehicle" placeholder="Tata Nexon EV">
+                    </div>
+                    <button type="submit" class="btn primary-btn">Save Profile</button>
+                    <div id="profileMsg" class="msg"></div>
+                </form>
+            </section>
+        </section>
+
+        <section class="page" id="settingsPage" data-title="Settings"
+            data-subtitle="Control app defaults saved in this browser.">
+            <section class="card form-card">
+                <form id="settingsForm">
+                    <div class="input-group">
+                        <label for="defaultRadius">Default Search Radius</label>
+                        <input type="number" id="defaultRadius" min="100" step="100" value="5000">
+                    </div>
+                    <label class="check-row">
+                        <input type="checkbox" id="useWalletDefault">
+                        Use wallet by default when booking
+                    </label>
+                    <label class="check-row">
+                        <input type="checkbox" id="useEmergencyDefault">
+                        Allow emergency reserve for booking
+                    </label>
+                    <button type="submit" class="btn primary-btn">Save Settings</button>
+                    <div id="settingsMsg" class="msg"></div>
+                </form>
+            </section>
+        </section>
+    </main>
+
+    <dialog id="bookingDialog" class="booking-dialog">
+        <form id="bookingForm" method="dialog">
+            <h2>Book Charger</h2>
+            <input type="hidden" id="bookingChargerId">
+            <div class="input-group">
+                <label for="bookingUser">User Name</label>
+                <input type="text" id="bookingUser" required>
+            </div>
+            <div class="row">
+                <div class="input-group">
+                    <label for="bookingStart">Start Time</label>
+                    <input type="datetime-local" id="bookingStart" required>
+                </div>
+                <div class="input-group">
+                    <label for="bookingEnd">End Time</label>
+                    <input type="datetime-local" id="bookingEnd" required>
+                </div>
+            </div>
+            <label class="check-row">
+                <input type="checkbox" id="bookingUseWallet">
+                Pay using wallet
+            </label>
+            <label class="check-row">
+                <input type="checkbox" id="bookingUseEmergency">
+                Use emergency reserve if needed
+            </label>
+            <div id="bookingMsg" class="msg"></div>
+            <div class="dialog-actions">
+                <button type="button" class="btn secondary-btn btn-inline" id="closeBookingBtn">Cancel</button>
+                <button type="submit" class="btn primary-btn btn-inline">Confirm Booking</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
